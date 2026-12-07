@@ -1,0 +1,129 @@
+# Nombre del estudiante: Juan Camilo Fernandez Parra
+# Grupo: 213022B_2204
+# Programa: Ingenieria en Telecomunicaciones
+
+# ------------------------------------------------------------------
+# Fase 5 - Evaluacion Final POA
+# Problema 4 - Video
+# Cuenta cuántos títulos del catalogo cumplen, al mismo tiempo:
+#   1) Calificación >= umbral definido, y
+#   2) Año de lanzamiento >= año límite establecido.
+# Cada fila de la matriz: [Título, Año de lanzamiento, Calificación (1-10), Género]
+# ------------------------------------------------------------------
+
+# Constantes de posición de cada dato dentro de una fila de la matriz
+COL_TITULO = 0
+COL_ANIO = 1
+COL_CALIFICACION = 2
+COL_GENERO = 3
+
+# Constantes de validación
+CALIFICACION_MINIMA = 1
+CALIFICACION_MAXIMA = 10
+ANIO_MINIMO = 1888      # año de la primera película de la historia
+ANIO_MAXIMO = 2026      # año actual del catálogo
+
+
+def crear_catalogo():
+    """Crea la matriz del catálogo con 8 títulos.
+
+    Returns:
+        list[list]: matriz donde cada fila es [Título, Año, Calificación, Género].
+    """
+    catalogo = [
+        ["El Padrino", 1972, 9.2, "Drama"],
+        ["Interestelar", 2014, 8.7, "Ciencia ficción"],
+        ["Parásitos", 2019, 8.5, "Suspenso"],
+        ["Coco", 2017, 8.4, "Animación"],
+        ["Avatar", 2009, 7.9, "Ciencia ficción"],
+        ["Dune", 2021, 8.0, "Ciencia ficción"],
+        ["Torque", 2004, 4.0, "Acción"],
+        ["Oppenheimer", 2023, 8.3, "Drama"],
+    ]
+    return catalogo
+
+
+def mostrar_catalogo(catalogo):
+    """Imprime el catálogo completo fila por fila.
+
+    Args:
+        catalogo (list[list]): matriz del catálogo.
+    """
+    print("\n--- CATÁLOGO DE LA VIDEOTECA ---")
+    print(f"{'#':<3}{'Título':<18}{'Año':<7}{'Calif.':<8}Género")
+    contador = 0
+    while contador < len(catalogo):
+        fila = catalogo[contador]
+        print(f"{contador + 1:<3}{fila[COL_TITULO]:<18}{fila[COL_ANIO]:<7}"
+              f"{fila[COL_CALIFICACION]:<8}{fila[COL_GENERO]}")
+        contador += 1
+
+
+def contar_titulos(catalogo, umbral_calificacion, anio_limite):
+    """Cuenta los títulos que cumplen AMBOS criterios a la vez.
+
+    Un título se cuenta solo si su calificación es mayor o igual al umbral
+    Y su año de lanzamiento es mayor o igual al año límite.
+
+    Args:
+        catalogo (list[list]): matriz del catálogo.
+        umbral_calificacion (float): calificación mínima requerida.
+        anio_limite (int): año mínimo de lanzamiento requerido.
+
+    Returns:
+        int: cantidad de títulos que cumplen ambos criterios.
+    """
+    cantidad = 0
+    for fila in catalogo:
+        if fila[COL_CALIFICACION] >= umbral_calificacion and fila[COL_ANIO] >= anio_limite:
+            cantidad += 1
+    return cantidad
+
+
+def leer_numero(mensaje, minimo, maximo, es_entero):
+    """Solicita un número y lo repite hasta que sea válido y esté en rango.
+
+    Args:
+        mensaje (str): texto para pedir el dato.
+        minimo (float): valor mínimo permitido (inclusive).
+        maximo (float): valor máximo permitido (inclusive).
+        es_entero (bool): True para exigir un número entero.
+
+    Returns:
+        int | float: el valor válido ingresado por el usuario.
+    """
+    while True:
+        try:
+            if es_entero:
+                valor = int(input(mensaje))
+            else:
+                valor = float(input(mensaje))
+        except ValueError:
+            print("  Entrada inválida: debe ingresar un número.")
+            continue
+        if minimo <= valor <= maximo:
+            return valor
+        print(f"  Valor fuera de rango: debe estar entre {minimo} y {maximo}.")
+
+
+def main():
+    """Programa principal: pide los criterios, cuenta y muestra el resultado."""
+    catalogo = crear_catalogo()
+    mostrar_catalogo(catalogo)
+
+    print("\nDefina los criterios de popularidad y actualidad:")
+    umbral = leer_numero(
+        f"Calificación mínima ({CALIFICACION_MINIMA} a {CALIFICACION_MAXIMA}): ",
+        CALIFICACION_MINIMA, CALIFICACION_MAXIMA, False)
+    anio = leer_numero(
+        f"Año límite de lanzamiento ({ANIO_MINIMO} a {ANIO_MAXIMO}): ",
+        ANIO_MINIMO, ANIO_MAXIMO, True)
+
+    total = contar_titulos(catalogo, umbral, anio)
+
+    print("\n--- RESULTADO ---")
+    print(f"Títulos con calificación >= {umbral} y año >= {anio}: {total}")
+
+
+if __name__ == "__main__":
+    main()
